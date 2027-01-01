@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maze Escape</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+      min-height: 100vh;
+        padding: 20px 12px;
+          font-family: Arial, sans-serif;
+            text-align: center;
+              color: white;
+                background: #101827;
+                }
+
+                h1 {
+                  color: #facc15;
+                    margin-bottom: 5px;
+                    }
+
+                    p {
+                      color: #cbd5e1;
+                      }
+
+                      #board {
+                        display: grid;
+                          grid-template-columns: repeat(9, 1fr);
+                            width: min(94vw, 420px);
+                              aspect-ratio: 1;
+                                margin: 20px auto;
+                                  border: 3px solid #64748b;
+                                    gap: 2px;
+                                      background: #64748b;
+                                      }
+
+                                      .cell {
+                                        display: flex;
+                                          justify-content: center;
+                                            align-items: center;
+                                              background: #e2e8f0;
+                                                font-size: clamp(14px, 5vw, 27px);
+                                                }
+
+                                                .wall {
+                                                  background: #334155;
+                                                  }
+
+                                                  .path {
+                                                    background: #e2e8f0;
+                                                    }
+
+                                                    .player {
+                                                      background: #86efac;
+                                                      }
+
+                                                      button {
+                                                        border: 0;
+                                                          border-radius: 10px;
+                                                            padding: 13px 20px;
+                                                              margin: 5px;
+                                                                font-size: 18px;
+                                                                  font-weight: bold;
+                                                                    background: #facc15;
+                                                                      color: #172033;
+                                                                        cursor: pointer;
+                                                                        }
+
+                                                                        .controls {
+                                                                          display: grid;
+                                                                            grid-template-columns: repeat(3, 65px);
+                                                                              justify-content: center;
+                                                                                gap: 5px;
+                                                                                  margin-top: 15px;
+                                                                                  }
+
+                                                                                  .controls button {
+                                                                                    padding: 12px 0;
+                                                                                      margin: 0;
+                                                                                      }
+
+                                                                                      #status {
+                                                                                        font-weight: bold;
+                                                                                          color: #86efac;
+                                                                                            min-height: 25px;
+                                                                                            }
+                                                                                            </style>
+                                                                                            </head>
+
+                                                                                            <body>
+
+                                                                                            <h1>🗝️ MAZE ESCAPE</h1>
+                                                                                            <p>Find the key and escape the maze!</p>
+
+                                                                                            <div id="board"></div>
+
+                                                                                            <h3 id="status">Find the golden key 🔑</h3>
+
+                                                                                            <div>
+                                                                                              <button onclick="restartGame()">Restart Game</button>
+                                                                                              </div>
+
+                                                                                              <div class="controls">
+                                                                                                <span></span>
+                                                                                                  <button onclick="move(0,-1)">⬆️</button>
+                                                                                                    <span></span>
+
+                                                                                                      <button onclick="move(-1,0)">⬅️</button>
+                                                                                                        <button onclick="move(0,1)">⬇️</button>
+                                                                                                          <button onclick="move(1,0)">➡️</button>
+                                                                                                          </div>
+
+                                                                                                          <p>Use arrow keys or the buttons to move.</p>
+
+                                                                                                          <script>
+                                                                                                          const maze = [
+                                                                                                            "#########",
+                                                                                                              "#...#..K#",
+                                                                                                                "#.#.#.#.#",
+                                                                                                                  "#.#...#.#",
+                                                                                                                    "#.###.#.#",
+                                                                                                                      "#.....#.#",
+                                                                                                                        "###.#.#.#",
+                                                                                                                          "#...#..E#",
+                                                                                                                            "#########"
+                                                                                                                            ];
+
+                                                                                                                            let player = { x: 1, y: 1 };
+                                                                                                                            let hasKey = false;
+                                                                                                                            let won = false;
+
+                                                                                                                            function drawMaze() {
+                                                                                                                              const board = document.getElementById("board");
+                                                                                                                                board.innerHTML = "";
+
+                                                                                                                                  maze.forEach((row, y) => {
+                                                                                                                                      [...row].forEach((tile, x) => {
+                                                                                                                                            const cell = document.createElement("div");
+                                                                                                                                                  cell.className = "cell";
+
+                                                                                                                                                        if (tile === "#") {
+                                                                                                                                                                cell.classList.add("wall");
+                                                                                                                                                                      } else {
+                                                                                                                                                                              cell.classList.add("path");
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                          if (player.x === x && player.y === y) {
+                                                                                                                                                                                                  cell.classList.add("player");
+                                                                                                                                                                                                          cell.textContent = "🧑";
+                                                                                                                                                                                                                } else if (tile === "K" && !hasKey) {
+                                                                                                                                                                                                                        cell.textContent = "🔑";
+                                                                                                                                                                                                                              } else if (tile === "E") {
+                                                                                                                                                                                                                                      cell.textContent = hasKey ? "🚪" : "🔒";
+                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                  board.appendChild(cell);
+                                                                                                                                                                                                                                                      });
+                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                        function move(dx, dy) {
+                                                                                                                                                                                                                                                          if (won) return;
+
+                                                                                                                                                                                                                                                            const newX = player.x + dx;
+                                                                                                                                                                                                                                                              const newY = player.y + dy;
+
+                                                                                                                                                                                                                                                                if (
+                                                                                                                                                                                                                                                                    newY < 0 || newY >= maze.length ||
+                                                                                                                                                                                                                                                                        newX < 0 || newX >= maze[0].length
+                                                                                                                                                                                                                                                                          ) return;
+
+                                                                                                                                                                                                                                                                            if (maze[newY][newX] === "#") return;
+
+                                                                                                                                                                                                                                                                              player.x = newX;
+                                                                                                                                                                                                                                                                                player.y = newY;
+
+                                                                                                                                                                                                                                                                                  if (maze[newY][newX] === "K") {
+                                                                                                                                                                                                                                                                                      hasKey = true;
+                                                                                                                                                                                                                                                                                          document.getElementById("status").textContent =
+                                                                                                                                                                                                                                                                                                "You found the key! Now find the exit! 🔑";
+                                                                                                                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                                                                                                                    if (maze[newY][newX] === "E") {
+                                                                                                                                                                                                                                                                                                        if (hasKey) {
+                                                                                                                                                                                                                                                                                                              won = true;
+                                                                                                                                                                                                                                                                                                                    document.getElementById("status").textContent =
+                                                                                                                                                                                                                                                                                                                            "🎉 YOU ESCAPED! Congratulations!";
+                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                      document.getElementById("status").textContent =
+                                                                                                                                                                                                                                                                                                                                              "Find the key before opening the exit!";
+                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                                      drawMaze();
+                                                                                                                                                                                                                                                                                                                                                      }
+
+                                                                                                                                                                                                                                                                                                                                                      function restartGame() {
+                                                                                                                                                                                                                                                                                                                                                        player = { x: 1, y: 1 };
+                                                                                                                                                                                                                                                                                                                                                          hasKey = false;
+                                                                                                                                                                                                                                                                                                                                                            won = false;
+
+                                                                                                                                                                                                                                                                                                                                                              document.getElementById("status").textContent =
+                                                                                                                                                                                                                                                                                                                                                                  "Find the golden key 🔑";
+
+                                                                                                                                                                                                                                                                                                                                                                    drawMaze();
+                                                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                                                    document.addEventListener("keydown", function(event) {
+                                                                                                                                                                                                                                                                                                                                                                      const keys = {
+                                                                                                                                                                                                                                                                                                                                                                          ArrowUp: [0, -1],
+                                                                                                                                                                                                                                                                                                                                                                              ArrowDown: [0, 1],
+                                                                                                                                                                                                                                                                                                                                                                                  ArrowLeft: [-1, 0],
+                                                                                                                                                                                                                                                                                                                                                                                      ArrowRight: [1, 0],
+                                                                                                                                                                                                                                                                                                                                                                                          w: [0, -1],
+                                                                                                                                                                                                                                                                                                                                                                                              s: [0, 1],
+                                                                                                                                                                                                                                                                                                                                                                                                  a: [-1, 0],
+                                                                                                                                                                                                                                                                                                                                                                                                      d: [1, 0]
+                                                                                                                                                                                                                                                                                                                                                                                                        };
+
+                                                                                                                                                                                                                                                                                                                                                                                                          if (keys[event.key]) {
+                                                                                                                                                                                                                                                                                                                                                                                                              event.preventDefault();
+                                                                                                                                                                                                                                                                                                                                                                                                                  move(...keys[event.key]);
+                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                    });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                    drawMaze();
+                                                                                                                                                                                                                                                                                                                                                                                                                    </script>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                    </body>
+                                                                                                                                                                                                                                                                                                                                                                                                                    </html>
